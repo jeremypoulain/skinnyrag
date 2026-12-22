@@ -1,6 +1,6 @@
 [project]
 name = "skinnyrag"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "A simple, fast, graph-free baseline for multi-hop retrieval: one requery, one decision call, no LLM at indexing."
 readme = "README.md"
 license = "MIT"
