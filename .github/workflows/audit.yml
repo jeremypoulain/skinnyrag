@@ -1,0 +1,47 @@
+name: Dependency audit
+
+# Checks the resolved dependencies against the PyPI and OSV advisory databases. The weekly run reports
+# advisories published after the last change, when no pull request would trigger the check.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pip-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install skinnyrag with its server extra (CPU torch)
+        run: |
+          python -m pip install --upgrade pip
+          # Only torch comes from the PyTorch index: its dependencies resolve from PyPI, as for users, rather
+          # than the older copies (filelock, setuptools...) that index also serves. --no-deps skips them, so
+          # they are installed next from torch's own metadata (markers kept, extras left out) to be audited too.
+          python -m pip install torch --no-deps --index-url https://download.pytorch.org/whl/cpu
+          python -c "from importlib.metadata import requires; print('\n'.join(r for r in requires('torch') or [] if 'extra ==' not in r))" > "$RUNNER_TEMP/torch-requirements.txt"
+          python -m pip install -r "$RUNNER_TEMP/torch-requirements.txt"
+          python -m pip install ".[server]" pip-audit
+      - name: Audit the installed packages
+        # Audits a frozen list rather than the environment: torch from the PyTorch index carries a local
+        # version (2.x.y+cpu) that pip-audit cannot look up, so the suffix is stripped to audit the public
+        # release. skinnyrag itself is installed from the checkout and left out.
+        # Ignored: PYSEC-2026-4403 to 4406 in orjson, pulled in by pymilvus, with no fixed release yet.
+        # skinnyrag defines no JSON fields in Milvus, and Milvus Lite runs in-process with no network peer.
+        # Recheck by 2027-03-15, and remove the ignores as soon as a fixed orjson is out.
+        run: |
+          python -m pip freeze --exclude-editable | grep -viE '^skinnyrag( |=|@)' | sed -E 's/\+[^ ;]+//' > audit-requirements.txt
+          python -m pip_audit -r audit-requirements.txt --no-deps --disable-pip --strict --progress-spinner off --desc on \
+            --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 \
+            --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406

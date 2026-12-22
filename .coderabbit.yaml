@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit pull-request reviews, see https://docs.coderabbit.ai/reference/configuration
+language: en-US
+
+reviews:
+  # chill: balanced feedback; "assertive" adds nitpicks, "quiet" keeps only the important ones
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - main
+  path_filters:
+    - "!assets/**"
+    - "!**/*.svg"
+  path_instructions:
+    - path: "src/skinnyrag/**/*.py"
+      instructions: >-
+        Library code published on PyPI: flag any feature, setting or provider that docs/architecture.md
+        does not list. Log through module loggers, never print or configure the root logger.
+        API keys must never reach logs, errors or saved files. Ties must be broken by an explicit key.
+        Constants of the benchmark chain live only in defaults.py; a change there is a benchmark-level change
+        that needs a check against the frozen benchmark runs. Optional dependencies (the server extra) go through lazy loaders
+        whose ImportError names the extra. Classes follow the design rules in CONTRIBUTING.md.
+    - path: "tests/**/*.py"
+      instructions: >-
+        Tests never use the network; HTTP clients are tested against the local fakes. GPU tests carry the
+        gpu marker; the CI doesn't run them.
+  tools:
+    ruff:
+      enabled: true
+    actionlint:
+      enabled: true
+
+chat:
+  auto_reply: true
