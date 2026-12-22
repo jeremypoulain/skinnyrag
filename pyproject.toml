@@ -33,7 +33,7 @@ dependencies = [
 # The SDK imports the Qwen3-VL processor, which needs torchvision and Pillow even for text only.
 # causal-conv1d==1.7.0 is installed apart (source only, it needs the CUDA toolkit): see docs/serving.md.
 server = [
-    "flash-linear-attention==0.6.1",
+    "flash-linear-attention==0.6.2",
     "pillow==13.0.0",
     "torch==2.15.0",
     "torchvision==0.29.2",
