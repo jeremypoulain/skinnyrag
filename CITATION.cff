@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use SkinnyRAG, please cite it as below."
+title: "SkinnyRAG: graph-free multi-hop retrieval with one non-generative decision call"
+type: software
+authors:
+  - family-names: Poulain
+    given-names: Jeremy
+license: MIT
+repository-code: "https://github.com/jeremypoulain/skinnyrag"
+version: 0.1.0.dev0
+keywords:
+  - retrieval-augmented generation
+  - multi-hop retrieval
+  - reranking
+  - decision models
