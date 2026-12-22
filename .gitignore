@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+# Data, indexes, caches and runs never go into the repository (the test corpus in tests/data/ does).
+/data/
+/runs/
+*.sqlite3
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+.skinnyrag-build
+.env*
+!.env.example
+.coverage
+.mypy_cache/
+audit-requirements.txt

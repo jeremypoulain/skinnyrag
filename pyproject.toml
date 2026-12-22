@@ -1,0 +1,133 @@
+[project]
+name = "skinnyrag"
+version = "0.1.0.dev0"
+description = "Multi-hop RAG without a knowledge graph: a simple, fast, graph-free retrieval baseline with no LLM at indexing."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Jeremy Poulain" }]
+keywords = [
+    "rag",
+    "retrieval-augmented-generation",
+    "multi-hop",
+    "multi-hop-retrieval",
+    "graphrag",
+    "graph-free",
+    "dense-retrieval",
+    "vector-search",
+    "embeddings",
+    "reranking",
+    "decision-model",
+    "information-retrieval",
+    "question-answering",
+    "nemotron",
+    "gemini-decision-2",
+    "jev",
+    "milvus",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Text Processing :: Indexing",
+    "Typing :: Typed",
+]
+dependencies = [
+    "numpy>=1.26",
+    "pymilvus[milvus-lite]>=3.0.4,!=3.0.6,<4",
+    "tokenizers>=0.23.3,<0.24",
+]
+
+[project.optional-dependencies]
+# Self-hosted Decider scoring server; needs a CUDA GPU. Newest versions as of 2026-12-15, newer than the pins of
+# the Decider SDK 0.5.0: the server loads the SDK from the checkpoint folder, so the SDK pins are not installed.
+# The SDK imports the Qwen3-VL processor, which needs torchvision and Pillow even for text only.
+# causal-conv1d==1.7.0 is installed apart (source only, it needs the CUDA toolkit): see docs/serving.md.
+server = [
+    "flash-linear-attention==0.6.1",
+    "pillow==13.0.0",
+    "torch==2.15.0",
+    "torchvision==0.29.2",
+    "transformers==5.27.1",
+]
+dev = [
+    "build>=1.2",
+    "mypy>=1.13",
+    "pre-commit>=4",
+    "pytest>=8",
+    "pytest-cov>=6",
+    "pytest-xdist>=3.5",
+    "ruff==0.17.7",
+]
+
+[project.urls]
+Homepage = "https://github.com/jeremypoulain/skinnyrag"
+Repository = "https://github.com/jeremypoulain/skinnyrag"
+Issues = "https://github.com/jeremypoulain/skinnyrag/issues"
+Changelog = "https://github.com/jeremypoulain/skinnyrag/blob/main/CHANGELOG.md"
+
+[project.scripts]
+skinnyrag = "skinnyrag.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/skinnyrag"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/skinnyrag", "tests", "scripts", "LICENSE", "README.md", "CHANGELOG.md", "CITATION.cff"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "D", "N", "PT", "RET", "PL"]
+# D105/D107: magic methods and __init__ are documented on the class. D203/D213: pick D211 and D212.
+# PLR2004: small constants in tests and checks are clearer inline.
+ignore = ["D105", "D107", "D203", "D213", "PLR2004"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "PLC0415"]
+"scripts/**" = ["T201"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src", "scripts"]
+strict = true
+warn_unreachable = true
+
+[tool.coverage.run]
+source = ["skinnyrag"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# fakes.py sits in tests/ and is imported by the tests in its subfolders.
+pythonpath = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+    "integration: starts the fake HTTP servers or Milvus Lite (seconds, not milliseconds). Deselect with -m \"not integration\".",
+    "gpu: needs a CUDA GPU (Decider server)",
+]
+
+[tool.ruff.lint.pylint]
+# SkinnyRAG.__init__ and open take the chain parts: store, two embedders, Decider, generator, settings.
+max-args = 6
