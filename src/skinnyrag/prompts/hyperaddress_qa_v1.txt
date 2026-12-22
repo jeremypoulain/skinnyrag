@@ -1,0 +1,6 @@
+Answer the question using the passages. Reply with the answer only: a short phrase, no explanation.
+=====
+{passages}
+
+Question: {question}
+Answer:

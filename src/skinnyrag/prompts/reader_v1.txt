@@ -1,0 +1,6 @@
+Passages:
+{passages}
+
+Question: {question}
+
+Answer with a short answer (a few words), no explanation.
