@@ -7,7 +7,7 @@ authors:
     given-names: Jeremy
 license: MIT
 repository-code: "https://github.com/jeremypoulain/skinnyrag"
-version: 0.1.0.dev0
+version: 0.1.0
 keywords:
   - retrieval-augmented generation
   - multi-hop retrieval

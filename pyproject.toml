@@ -1,6 +1,6 @@
 [project]
 name = "skinnyrag"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Multi-hop RAG without a knowledge graph: a simple, fast, graph-free retrieval baseline with no LLM at indexing."
 readme = "README.md"
 license = "MIT"
