@@ -35,7 +35,7 @@ dependencies = [
 server = [
     "flash-linear-attention==0.6.1",
     "pillow==13.0.0",
-    "torch==2.15.0",
+    "torch==2.16.0",
     "torchvision==0.29.2",
     "transformers==5.27.1",
 ]
